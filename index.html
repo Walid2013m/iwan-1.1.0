@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إيوان | IWAN — خلفيات متحركة لسطح المكتب وساعة ومواقيت الصلاة</title>
+    
+    <!-- خطوط جوجل العربية (Cairo) وخطوط للساعة -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Caveat:wght@700&family=JetBrains+Mono:wght@600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        iwan: {
+                            bg: '#080b14',
+                            surface: '#0e1322',
+                            card: '#13192b',
+                            border: '#1e2740',
+                            gold: '#e2b857',
+                            goldLight: '#f3d382',
+                            goldDark: '#b88e32',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-glow': 'pulseGlow 4s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { opacity: 0.45 },
+                            '50%': { opacity: 0.8 },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #080b14;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        /* تأثيرات البطاقات الزجاجية المطابقة لواجهة البرنامج */
+        .iwan-window {
+            background: linear-gradient(160deg, rgba(17, 23, 41, 0.92) 0%, rgba(10, 14, 26, 0.96) 100%);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(226, 184, 87, 0.22);
+            box-shadow: 0 25px 70px -15px rgba(0, 0, 0, 0.8), 0 0 40px rgba(226, 184, 87, 0.08);
+        }
+
+        .iwan-panel {
+            background: rgba(19, 25, 43, 0.65);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            transition: all 0.25s ease;
+        }
+
+        .iwan-panel:hover {
+            border-color: rgba(226, 184, 87, 0.35);
+            box-shadow: 0 10px 30px -10px rgba(226, 184, 87, 0.12);
+        }
+
+        .gold-btn {
+            background: linear-gradient(135deg, #e8c368 0%, #c89d3c 100%);
+            color: #090d16;
+            box-shadow: 0 8px 25px -4px rgba(226, 184, 87, 0.4);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .gold-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+            box-shadow: 0 12px 32px -4px rgba(226, 184, 87, 0.55);
+        }
+
+        /* زخرفة هندسية إسلامية خفيفة لبطاقة الزخرفة */
+        .islamic-pattern {
+            background-color: #0b2421;
+            background-image: radial-gradient(#d4af37 0.75px, transparent 0.75px), radial-gradient(#d4af37 0.75px, #0b2421 0.75px);
+            background-size: 16px 16px;
+            background-position: 0 0, 8px 8px;
+        }
+
+        /* شريط تمرير مخصص */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #080b14; }
+        ::-webkit-scrollbar-thumb { background: #1e2740; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #e2b857; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-iwan-gold selection:text-iwan-bg">
+
+    <!-- إضاءة محيطية في الخلفية -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div class="absolute -top-32 right-1/4 w-[500px] h-[500px] bg-iwan-gold/10 rounded-full blur-[140px] animate-pulse-glow"></div>
+        <div class="absolute top-1/2 -left-32 w-[450px] h-[450px] bg-indigo-900/20 rounded-full blur-[130px]"></div>
+        <div class="absolute bottom-0 right-10 w-[400px] h-[400px] bg-teal-900/15 rounded-full blur-[130px]"></div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- 1. شريط التنقل العلوي (Navbar) -->
+    <!-- ========================================================= -->
+    <header class="sticky top-0 z-40 border-b border-white/10 bg-iwan-bg/80 backdrop-blur-lg">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+            <!-- شعار إيوان المطابق للأيقونة الرسمية -->
+            <a href="#" class="flex items-center gap-3.5 group">
+                <div class="w-12 h-12 rounded-2xl shadow-lg shadow-iwan-gold/15 group-hover:scale-105 transition-transform">
+                    <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="bgGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#141b33"/>
+                                <stop offset="100%" stop-color="#090d1a"/>
+                            </linearGradient>
+                            <linearGradient id="goldGrad" x1="30" y1="20" x2="90" y2="105" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#f6dc93"/>
+                                <stop offset="50%" stop-color="#dfB452"/>
+                                <stop offset="100%" stop-color="#b5892e"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- خلفية الأيقونة الدائرية المربعة -->
+                        <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#bgGrad)" stroke="rgba(226,184,87,0.25)" stroke-width="2"/>
+                        <!-- تعبئة داخلية داكنة للإيوان -->
+                        <path d="M35 100 V62 C35 42 60 22 60 22 C60 22 85 42 85 62 V100 Z" fill="#1b2030"/>
+                        <!-- القوس الخارجي للإيوان -->
+                        <path d="M35 100 V62 C35 42 60 22 60 22 C60 22 85 42 85 62 V100" stroke="url(#goldGrad)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- القوس الداخلي للإيوان -->
+                        <path d="M45 100 V65 C45 49 60 35 60 35 C60 35 75 49 75 65 V100" stroke="url(#goldGrad)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <!-- النجمة الثمانية في المنتصف (ربع الحزب) -->
+                        <g transform="translate(60, 69)">
+                            <rect x="-8.5" y="-8.5" width="17" height="17" rx="2" fill="url(#goldGrad)"/>
+                            <rect x="-8.5" y="-8.5" width="17" height="17" rx="2" transform="rotate(45)" fill="url(#goldGrad)"/>
+                        </g>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl font-black text-iwan-gold tracking-wide">إيوان</span>
+                        <span class="text-xs font-mono tracking-[0.2em] text-slate-400 border-r border-white/15 pr-2">IWAN</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400">خلفيات متحركة وساعة ومواقيت الصلاة</p>
+                </div>
+            </a>
+
+            <!-- روابط التنقل -->
+            <nav class="hidden md:flex items-center gap-7 text-sm font-semibold text-slate-300">
+                <a href="#preview-section" class="hover:text-iwan-gold transition-colors">معاينة الواجهة</a>
+                <a href="#performance-section" class="hover:text-iwan-gold transition-colors">الأداء والموارد</a>
+                <a href="#features-section" class="hover:text-iwan-gold transition-colors">المميزات</a>
+            </nav>
+
+            <!-- زر التحميل السريع -->
+            <div class="flex items-center gap-2.5">
+                <a href="https://drive.google.com/file/d/10G2wFu3X_f5W8QLPRh5-DExRg8T98oq9/view?usp=sharing" target="_blank" rel="noopener noreferrer" onclick="handleDownloadClick()" class="gold-btn px-5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-2">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>تحميل الآن</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="relative z-10 flex-grow">
+
+        <!-- ========================================================= -->
+        <!-- 2. القسم الافتتاحي (Hero Section) -->
+        <!-- ========================================================= -->
+        <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-16 sm:pt-16 sm:pb-24">
+            <div class="text-center max-w-3xl mx-auto space-y-6">
+                
+                <!-- شارة التوافق -->
+                <div class="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-1.5 rounded-full bg-iwan-card border border-iwan-gold/30 text-xs font-bold text-iwan-goldLight shadow-lg">
+                    <i data-lucide="monitor" class="w-3.5 h-3.5 text-iwan-gold"></i>
+                    <span>Windows 10 / 11 (64-bit)</span>
+                    <span class="text-white/20">•</span>
+                    <span>دعم تعدد الشاشات</span>
+                    <span class="text-white/20">•</span>
+                    <span class="text-emerald-400">مجاني بالكامل</span>
+                </div>
+
+                <!-- العنوان الرئيسي -->
+                <h1 class="text-3xl sm:text-5xl lg:text-[52px] font-black text-white leading-[1.25]">
+                    إيوان — <span class="text-transparent bg-clip-text bg-gradient-to-l from-iwan-goldLight via-iwan-gold to-amber-500">خلفيات متحركة</span>، ساعة، ومواقيت الصلاة على سطح مكتبك
+                </h1>
+
+                <!-- الوصف -->
+                <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto">
+                    حوّل سطح مكتب ويندوز إلى لوحة فنية هادئة ومتكاملة. استمتع بخلفيات متحركة مدمجة أو فيديوهات بدقة 4K، مع ساعة قابلة للتخصيص وتنبيهات دقيقة لمواقيت الصلاة باستهلاك شبه معدوم لموارد الجهاز.
+                </p>
+
+                <!-- أزرار التحميل والإجراءات -->
+                <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <a id="primary-download-link" href="https://drive.google.com/file/d/10G2wFu3X_f5W8QLPRh5-DExRg8T98oq9/view?usp=sharing" target="_blank" rel="noopener noreferrer" onclick="handleDownloadClick()" class="gold-btn w-full sm:w-auto px-8 py-4 rounded-2xl font-black text-base sm:text-lg flex items-center justify-center gap-3">
+                        <i data-lucide="download-cloud" class="w-6 h-6"></i>
+                        <div class="text-right">
+                            <span class="block leading-none">تحميل برنامج إيوان (IWAN)</span>
+                            <span class="text-[11px] font-bold opacity-80">نسخة ويندوز المباشرة عبر Google Drive • آمن ومفحوص</span>
+                        </div>
+                    </a>
+
+                    <button onclick="copyDirectLink()" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-iwan-card hover:bg-white/10 text-slate-200 font-bold text-sm border border-white/10 transition-all flex items-center justify-center gap-2.5">
+                        <i data-lucide="copy" class="w-4 h-4 text-iwan-gold"></i>
+                        <span>نسخ رابط التحميل</span>
+                    </button>
+                </div>
+
+                <!-- اختصار لوحة المفاتيح -->
+                <div class="pt-2 flex items-center justify-center gap-2 text-xs text-slate-400">
+                    <span>اختصار سريع داخل البرنامج:</span>
+                    <kbd class="px-2 py-0.5 rounded bg-iwan-card border border-white/15 font-mono text-slate-200">Ctrl</kbd>
+                    <span>+</span>
+                    <kbd class="px-2 py-0.5 rounded bg-iwan-card border border-white/15 font-mono text-slate-200">Alt</kbd>
+                    <span>للفتح والإغلاق الفوري</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 3. معاينة تفاعلية لواجهة البرنامج (Interactive UI Preview) -->
+        <!-- ========================================================= -->
+        <section id="preview-section" class="max-w-5xl mx-auto px-4 sm:px-6 pb-20">
+            <div class="text-center mb-8 space-y-2">
+                <span class="text-xs font-bold text-iwan-gold uppercase tracking-wider">تجربة حية للواجهة</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white">استكشف واجهة برنامج إيوان التفاعلية</h2>
+                <p class="text-sm text-slate-400">تنقّل بين مكتبة الخلفيات وإعدادات الساعة ومواقيت الصلاة تماماً كما في التطبيق</p>
+            </div>
+
+            <!-- أزرار التبديل بين التبويبات -->
+            <div class="flex justify-center gap-3 mb-6">
+                <button onclick="switchAppTab('wallpapers')" id="tab-wallpapers" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-iwan-gold text-iwan-bg shadow-lg shadow-iwan-gold/20 transition-all flex items-center gap-2">
+                    <i data-lucide="image" class="w-4 h-4"></i>
+                    <span>مكتبة الخلفيات (16 + فيديو 4K)</span>
+                </button>
+                <button onclick="switchAppTab('prayer')" id="tab-prayer" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-iwan-card text-slate-300 hover:text-white border border-white/10 transition-all flex items-center gap-2">
+                    <i data-lucide="moon-star" class="w-4 h-4 text-iwan-gold"></i>
+                    <span>الساعة ومواقيت الصلاة</span>
+                </button>
+            </div>
+
+            <!-- نافذة البرنامج المحاكاة (App Window Replica) -->
+            <div class="iwan-window rounded-[26px] p-5 sm:p-7 relative overflow-hidden">
+                
+                <!-- الشريط العلوي للنافذة (مطابق تماماً للقطات الشاشة) -->
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-white/10">
+                    <!-- يمين: الشعار والاسم -->
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl overflow-hidden border border-iwan-gold/30">
+                            <svg viewBox="0 0 120 120" class="w-full h-full" fill="none">
+                                <rect width="120" height="120" fill="#101629"/>
+                                <path d="M35 100 V62 C35 42 60 22 60 22 C60 22 85 42 85 62 V100" stroke="#e2b857" stroke-width="6" stroke-linecap="round"/>
+                                <path d="M45 100 V65 C45 49 60 35 60 35 C60 35 75 49 75 65 V100" stroke="#e2b857" stroke-width="5" stroke-linecap="round"/>
+                                <g transform="translate(60, 69)">
+                                    <rect x="-8" y="-8" width="16" height="16" fill="#e2b857"/>
+                                    <rect x="-8" y="-8" width="16" height="16" transform="rotate(45)" fill="#e2b857"/>
+                                </g>
+                            </svg>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-lg font-extrabold text-iwan-gold leading-none">إيوان</div>
+                            <div class="text-[10px] font-mono tracking-[0.25em] text-slate-400 mt-1">I W A N</div>
+                        </div>
+                    </div>
+
+                    <!-- يسار: الساعة الحية والتاريخ وأزرار النافذة -->
+                    <div class="flex items-center gap-4">
+                        <div class="text-left">
+                            <div id="live-app-clock" class="text-lg sm:text-xl font-bold text-white font-mono tracking-wider">14:34:08</div>
+                            <div id="live-app-date" class="text-[11px] text-slate-400">الجمعة، 11 ديسمبر</div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-slate-400">
+                                <i data-lucide="square" class="w-3.5 h-3.5"></i>
+                            </span>
+                            <span class="w-8 h-8 rounded-full bg-iwan-gold/10 border border-iwan-gold/50 flex items-center justify-center text-iwan-gold">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================================================= -->
+                <!-- التبويب 1: مكتبة الخلفيات (Wallpaper Library) -->
+                <!-- ================================================= -->
+                <div id="view-wallpapers" class="pt-6 space-y-6">
+                    <!-- شريط التحكم العلوي بالشاشات والاستيراد -->
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <button onclick="selectMonitor(this)" class="px-4 py-2 rounded-xl bg-iwan-card border border-iwan-gold/40 text-xs font-bold text-white">
+                                شاشة 1 (1920×1080)
+                            </button>
+                            <button onclick="showToast('تم تطبيق الخلفية على جميع الشاشات المتصلة!')" class="px-4 py-2 rounded-xl bg-iwan-card hover:border-iwan-gold/40 border border-white/10 text-xs font-semibold text-slate-200 transition-all">
+                                طبق على كل الشاشات
+                            </button>
+                        </div>
+
+                        <button onclick="showToast('في التطبيق المثبت: يمكنك استيراد أي فيديو MP4/MKV حتى دقة 4K!')" class="gold-btn px-4 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>استيراد من الجهاز</span>
+                        </button>
+                    </div>
+
+                    <!-- عنوان المكتبة -->
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-bold text-white">مكتبة الخلفيات</span>
+                            <span class="text-[11px] bg-white/10 text-slate-300 px-2.5 py-0.5 rounded-full">16 • 2 مستورد</span>
+                        </div>
+                        <span id="selected-wallpaper-label" class="text-xs text-iwan-gold font-semibold">المحدد حالياً: hollow-flame.3840x2160</span>
+                    </div>
+
+                    <!-- شبكة الخلفيات المصغرة (مطابقة للقطة الشاشة الثانية) -->
+                    <div id="wallpapers-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5">
+                        <!-- يتم توليد البطاقات عبر JavaScript -->
+                    </div>
+                </div>
+
+                <!-- ================================================= -->
+                <!-- التبويب 2: الساعة ومواقيت الصلاة (Clock & Prayer) -->
+                <!-- ================================================= -->
+                <div id="view-prayer" class="hidden pt-6 space-y-6">
+                    
+                    <!-- قسم اختيار خط الساعة -->
+                    <div class="bg-iwan-bg/60 rounded-2xl p-4 border border-white/10 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-iwan-gold">اختر خط الساعة على سطح المكتب (معاينة حية)</span>
+                            <span id="selected-font-name" class="text-xs font-mono text-slate-400">Impact</span>
+                        </div>
+                        <div id="fonts-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-2.5">
+                            <!-- يتم توليد خطوط الساعة عبر JS -->
+                        </div>
+                    </div>
+
+                    <!-- قسم مواقيت الصلاة (مطابق للقطة الشاشة الأولى) -->
+                    <div class="bg-iwan-bg/60 rounded-2xl p-5 border border-white/10 space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-3">
+                            <div class="flex items-center gap-2 text-iwan-gold font-bold text-sm">
+                                <i data-lucide="moon" class="w-4 h-4"></i>
+                                <span>مواقيت الصلاة</span>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-4 text-xs">
+                                <!-- مفتاح تنبيه عند دخول الوقت -->
+                                <label class="flex items-center gap-2 cursor-pointer">
+                                    <span class="text-slate-300">تنبيه عند دخول الوقت</span>
+                                    <input type="checkbox" checked class="sr-only peer" onchange="showToast('تم تحديث إعدادات التنبيه')">
+                                    <div class="w-10 h-5 bg-slate-700 peer-checked:bg-iwan-gold rounded-full relative transition-colors after:content-[''] after:absolute after:top-0.5 after:right-0.5 peer-checked:after:right-5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-all"></div>
+                                </label>
+
+                                <!-- زر جرب التنبيه -->
+                                <button onclick="showToast('🔔 حان الآن موعد صلاة المغرب حسب التوقيت المحلي')" class="px-3.5 py-1.5 rounded-xl bg-iwan-card hover:bg-white/10 border border-white/15 text-slate-200 font-semibold transition-all">
+                                    جرّب التنبيه
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- إعدادات المدينة وطريقة الحساب -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                            <div class="flex items-center justify-between bg-iwan-card px-3.5 py-2.5 rounded-xl border border-white/10">
+                                <span class="text-slate-400">المدينة</span>
+                                <select id="city-selector" onchange="updateCityPrayers(this.value)" class="bg-transparent text-white font-bold focus:outline-none">
+                                    <option value="jerusalem" class="bg-iwan-card">القدس</option>
+                                    <option value="makkah" class="bg-iwan-card">مكة المكرمة</option>
+                                    <option value="cairo" class="bg-iwan-card">القاهرة</option>
+                                    <option value="amman" class="bg-iwan-card">عمّان</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center justify-between bg-iwan-card px-3.5 py-2.5 rounded-xl border border-white/10">
+                                <span class="text-slate-400">الحساب</span>
+                                <span class="text-slate-200 font-semibold truncate">جامعة العلوم الإسلامية</span>
+                            </div>
+                            <div class="flex items-center justify-between bg-iwan-card px-3.5 py-2.5 rounded-xl border border-white/10 gap-2">
+                                <span class="text-slate-400 shrink-0">تعديل بالدقائق</span>
+                                <input type="range" min="-15" max="15" value="0" oninput="document.getElementById('offset-val').textContent = this.value" class="w-full accent-iwan-gold">
+                                <span id="offset-val" class="text-iwan-gold font-mono font-bold w-5 text-left">0</span>
+                            </div>
+                        </div>
+
+                        <!-- شريط الصلاة القادمة -->
+                        <div class="text-left text-xs font-bold text-iwan-gold">
+                            الصلاة القادمة: المغرب 4:35 م (بعد 2 ساعة و 2 دقيقة)
+                        </div>
+
+                        <!-- بطاقات الصلوات الخمس + الشروق -->
+                        <div id="prayers-cards" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5 text-center">
+                            <!-- يتم تعبئتها ديناميكياً -->
+                        </div>
+                    </div>
+
+                    <!-- قسم عام: التشغيل مع ويندوز -->
+                    <div class="bg-iwan-bg/60 rounded-2xl p-4 border border-white/10 flex items-center justify-between">
+                        <div class="flex items-center gap-2 text-iwan-gold font-bold text-sm">
+                            <i data-lucide="settings" class="w-4 h-4"></i>
+                            <span>عام</span>
+                        </div>
+                        <label class="flex items-center gap-3 cursor-pointer text-xs">
+                            <span class="text-slate-200 font-semibold">التشغيل مع ويندوز</span>
+                            <input type="checkbox" checked class="sr-only peer">
+                            <div class="w-10 h-5 bg-slate-700 peer-checked:bg-iwan-gold rounded-full relative transition-colors after:content-[''] after:absolute after:top-0.5 after:right-0.5 peer-checked:after:right-5 after:w-4 after:h-4 after:bg-white after:rounded-full after:transition-all"></div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- شريط التلميحات السفلي داخل النافذة -->
+                <div class="mt-6 pt-4 border-t border-white/10 flex flex-wrap items-center justify-center gap-2 text-[11px] text-slate-400">
+                    <span><kbd class="px-1.5 py-0.5 bg-white/10 rounded text-slate-200">Ctrl</kbd> + <kbd class="px-1.5 py-0.5 bg-white/10 rounded text-slate-200">Alt</kbd> للفتح والإغلاق</span>
+                    <span>•</span>
+                    <span>الأسهم للتنقل بين الخلفيات</span>
+                    <span>•</span>
+                    <span>اسحب الشريط العلوي للتحريك</span>
+                    <span>•</span>
+                    <span><kbd class="px-1.5 py-0.5 bg-white/10 rounded text-slate-200">Esc</kbd> للإغلاق</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 4. قسم الأداء واستهلاك الموارد (Task Manager Benchmark) -->
+        <!-- ========================================================= -->
+        <section id="performance-section" class="max-w-5xl mx-auto px-4 sm:px-6 pb-20">
+            <div class="iwan-panel rounded-3xl p-6 sm:p-10 border border-iwan-gold/20">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+                    <div>
+                        <div class="inline-flex items-center gap-2 text-xs font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full mb-2">
+                            <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                            <span>نتائج حقيقية من مدير المهام (Task Manager)</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">أداء فائق الخفة لا يستهلك جهازك</h2>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400 max-w-md">
+                        تمت برمجة إيوان باستخدام التسريع العتادي (Hardware Video Decode) ليعمل بسلاسة تامة في الخلفية دون التأثير على الألعاب أو البرامج الثقيلة.
+                    </p>
+                </div>
+
+                <!-- بطاقات الأرقام الأربعة -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+                    <div class="bg-iwan-bg/80 rounded-2xl p-5 border border-white/10">
+                        <div class="flex items-center justify-between text-slate-400 text-xs mb-2">
+                            <span>الذاكرة العشوائية (RAM)</span>
+                            <i data-lucide="memory-stick" class="w-4 h-4 text-iwan-gold"></i>
+                        </div>
+                        <div class="text-2xl sm:text-3xl font-black text-white font-mono" dir="ltr">152.4 MB</div>
+                        <div class="text-[11px] text-emerald-400 mt-1">استهلاك ذاكرة منخفض جداً</div>
+                    </div>
+
+                    <div class="bg-iwan-bg/80 rounded-2xl p-5 border border-white/10">
+                        <div class="flex items-center justify-between text-slate-400 text-xs mb-2">
+                            <span>المعالج (CPU)</span>
+                            <i data-lucide="cpu" class="w-4 h-4 text-iwan-gold"></i>
+                        </div>
+                        <div class="text-2xl sm:text-3xl font-black text-white font-mono" dir="ltr">1.6%</div>
+                        <div class="text-[11px] text-emerald-400 mt-1">شبه معدوم أثناء التشغيل</div>
+                    </div>
+
+                    <div class="bg-iwan-bg/80 rounded-2xl p-5 border border-white/10">
+                        <div class="flex items-center justify-between text-slate-400 text-xs mb-2">
+                            <span>كرت الشاشة (GPU)</span>
+                            <i data-lucide="monitor-play" class="w-4 h-4 text-iwan-gold"></i>
+                        </div>
+                        <div class="text-2xl sm:text-3xl font-black text-white font-mono" dir="ltr">17.7%</div>
+                        <div class="text-[11px] text-slate-400 mt-1">فك ترميز عتادي (Video Decode)</div>
+                    </div>
+
+                    <div class="bg-iwan-bg/80 rounded-2xl p-5 border border-white/10">
+                        <div class="flex items-center justify-between text-slate-400 text-xs mb-2">
+                            <span>القرص والشبكة</span>
+                            <i data-lucide="hard-drive" class="w-4 h-4 text-iwan-gold"></i>
+                        </div>
+                        <div class="text-2xl sm:text-3xl font-black text-white font-mono" dir="ltr">0 MB/s</div>
+                        <div class="text-[11px] text-emerald-400 mt-1">لا يستهلك الإنترنت أو القرص</div>
+                    </div>
+                </div>
+
+                <!-- محاكاة صف مدير المهام (Task Manager Row Replica) -->
+                <div class="overflow-x-auto rounded-2xl border border-white/15 bg-[#191d24] shadow-xl">
+                    <div class="min-w-[680px]">
+                        <!-- ترويسة الأعمدة -->
+                        <div class="grid grid-cols-12 px-4 py-2.5 bg-[#222730] text-[11px] font-bold text-slate-300 border-b border-white/10">
+                            <div class="col-span-5 text-right">الاسم (Name)</div>
+                            <div class="col-span-1 text-center">المعالج</div>
+                            <div class="col-span-2 text-center">الذاكرة</div>
+                            <div class="col-span-1 text-center">القرص</div>
+                            <div class="col-span-1 text-center">الشبكة</div>
+                            <div class="col-span-2 text-left">محرك GPU</div>
+                        </div>
+                        <!-- صف برنامج إيوان الفعلي -->
+                        <div class="grid grid-cols-12 items-center px-4 py-3 text-xs font-mono">
+                            <div class="col-span-5 flex items-center gap-2.5 font-sans font-bold text-white">
+                                <span class="w-6 h-6 rounded bg-[#101629] border border-iwan-gold/40 flex items-center justify-center shrink-0">
+                                    <svg viewBox="0 0 120 120" class="w-4 h-4" fill="none">
+                                        <path d="M35 100 V62 C35 42 60 22 60 22 C60 22 85 42 85 62 V100" stroke="#e2b857" stroke-width="9"/>
+                                        <circle cx="60" cy="68" r="10" fill="#e2b857"/>
+                                    </svg>
+                                </span>
+                                <span class="truncate">إيوان - خلفيات متحركة لسطح المكتب مع ساعة</span>
+                            </div>
+                            <div class="col-span-1 text-center bg-amber-500/15 text-amber-300 py-1 rounded mx-0.5">1.6%</div>
+                            <div class="col-span-2 text-center bg-amber-500/20 text-amber-200 py-1 rounded mx-0.5 font-bold">152.4 MB</div>
+                            <div class="col-span-1 text-center bg-amber-500/10 text-slate-300 py-1 rounded mx-0.5">0 MB/s</div>
+                            <div class="col-span-1 text-center bg-amber-500/10 text-slate-300 py-1 rounded mx-0.5">0 Mbps</div>
+                            <div class="col-span-2 text-left text-[11px] text-amber-300 pl-1" dir="ltr">17.7% Video Decode</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- 5. شبكة المميزات الرئيسية (Features Grid) -->
+        <!-- ========================================================= -->
+        <section id="features-section" class="max-w-5xl mx-auto px-4 sm:px-6 pb-20">
+            <div class="text-center mb-12 space-y-2">
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white">كل ما تحتاجه لسطح مكتب أنيق وعملي</h2>
+                <p class="text-sm text-slate-400">صُمم بعناية ليكون بسيطاً، سريعاً، ومتكاملاً مع بيئة ويندوز</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div class="iwan-panel rounded-2xl p-6 space-y-3">
+                    <div class="w-11 h-11 rounded-xl bg-iwan-gold/15 text-iwan-gold flex items-center justify-center">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-white">16 خلفية متحركة مدمجة</h3>
+                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                        مجموعة مختارة من الخلفيات الهادئة مثل: شفق، غروب، نجوم، أمواج، ثلج، زخرفة إسلامية، وليلة قمر.
+                    </p>
+                </div>
+
+                <div class="iwan-panel rounded-2xl p-6 space-y-3">
+                    <div class="w-11 h-11 rounded-xl bg-iwan-gold/15 text-iwan-gold flex items-center justify-center">
+                        <i data-lucide="film" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-white">استيراد فيديوهاتك بدقة 4K</h3>
+                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                        أضف أي مقطع فيديو من جهازك بضغطة زر ليصبح خلفية متحركة لسطح المكتب بجودة تصل إلى 3840×2160.
+                    </p>
+                </div>
+
+                <div class="iwan-panel rounded-2xl p-6 space-y-3">
+                    <div class="w-11 h-11 rounded-xl bg-iwan-gold/15 text-iwan-gold flex items-center justify-center">
+                        <i data-lucide="moon-star" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-white">مواقيت الصلاة والتنبيهات</h3>
+                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                        عرض أوقات الصلوات الخمس والشروق والعد التنازلي للصلاة القادمة مع إمكانية تعديل الدقائق والتنبيه الصوتي.
+                    </p>
+                </div>
+
+                <div class="iwan-panel rounded-2xl p-6 space-y-3">
+                    <div class="w-11 h-11 rounded-xl bg-iwan-gold/15 text-iwan-gold flex items-center justify-center">
+                        <i data-lucide="clock" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-white">ساعة سطح مكتب قابلة للتخصيص</h3>
+                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                        اختر من بين أكثر من 15 خطاً مختلفاً للساعة لتتناسق مع ذوقك وخلفية شاشتك.
+                    </p>
+                </div>
+
+                <div class="iwan-panel rounded-2xl p-6 space-y-3">
+                    <div class="w-11 h-11 rounded-xl bg-iwan-gold/15 text-iwan-gold flex items-center justify-center">
+                        <i data-lucide="monitor" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-white">دعم كامل لتعدد الشاشات</h3>
+                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                        تحكم بكل شاشة على حدة أو طبّق نفس الخلفية على جميع الشاشات المتصلة بنقرة واحدة.
+                    </p>
+                </div>
+
+                <div class="iwan-panel rounded-2xl p-6 space-y-3">
+                    <div class="w-11 h-11 rounded-xl bg-iwan-gold/15 text-iwan-gold flex items-center justify-center">
+                        <i data-lucide="keyboard" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-white">اختصارات سريعة وتشغيل تلقائي</h3>
+                    <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                        افتح الواجهة فوراً عبر <span class="text-slate-200 font-mono">Ctrl + Alt</span> وتنقل بالأسهم، مع خيار التشغيل التلقائي مع ويندوز.
+                    </p>
+                </div>
+            </div>
+
+            <!-- بطاقة التحميل الختامية -->
+            <div class="mt-16 iwan-window rounded-3xl p-8 sm:p-12 text-center space-y-5">
+                <h2 class="text-2xl sm:text-3xl font-black text-white">جاهز لتجربة إيوان على جهازك؟</h2>
+                <p class="text-sm text-slate-300 max-w-xl mx-auto">
+                    حمّل البرنامج الآن مجاناً واستمتع بسطح مكتب أنيق يجمع بين الجمال الهادئ والتذكير بأوقات الصلاة.
+                </p>
+                <div class="pt-2">
+                    <a href="https://drive.google.com/file/d/10G2wFu3X_f5W8QLPRh5-DExRg8T98oq9/view?usp=sharing" target="_blank" rel="noopener noreferrer" onclick="handleDownloadClick()" class="gold-btn inline-flex items-center gap-3 px-8 py-4 rounded-2xl font-black text-base">
+                        <i data-lucide="download" class="w-5 h-5"></i>
+                        <span>تحميل برنامج إيوان لنظام ويندوز</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- 6. التذييل (Footer) -->
+    <!-- ========================================================= -->
+    <footer class="border-t border-white/10 bg-iwan-bg py-8">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
+            <div class="flex items-center gap-2.5">
+                <span class="font-extrabold text-iwan-gold text-sm">إيوان | IWAN</span>
+                <span>— خلفيات متحركة لسطح المكتب وساعة ومواقيت الصلاة</span>
+            </div>
+            <div>
+                <span>متوافق مع Windows 10 و Windows 11</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- إشعار منبثق (Toast) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-iwan-card border border-iwan-gold/40 px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3">
+            <i data-lucide="check-circle-2" class="w-5 h-5 text-iwan-gold shrink-0"></i>
+            <span id="toast-msg" class="text-xs sm:text-sm font-bold text-white">جاري بدء التحميل...</span>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- المنطق البرمجي التفاعلي (JavaScript) -->
+    <!-- ========================================================= -->
+    <script>
+        lucide.createIcons();
+
+        const DOWNLOAD_URL = "https://drive.google.com/file/d/10G2wFu3X_f5W8QLPRh5-DExRg8T98oq9/view?usp=sharing";
+
+        // بيانات الخلفيات المطابقة للقطة الشاشة الحقيقية
+        const wallpapersData = [
+            { name: "شفق ✦", style: "background: linear-gradient(135deg, #065f73 0%, #3b388c 55%, #114357 100%);" },
+            { name: "غروب ✦", style: "background: linear-gradient(135deg, #69235d 0%, #b86b35 100%);" },
+            { name: "نجوم ✦", style: "background: radial-gradient(circle at 30% 30%, #1c2c54 0%, #0b1124 100%);" },
+            { name: "أمواج ✦", style: "background: linear-gradient(180deg, #072830 0%, #0f5c63 65%, #1b8a8f 100%);" },
+            { name: "ثلج ✦", style: "background: linear-gradient(180deg, #4b6587 0%, #778ca3 100%);" },
+            { name: "فقاعات ✦", style: "background: radial-gradient(circle at 70% 25%, #194d6e 0%, #11223d 100%);" },
+            { name: "فجر ✦", style: "background: linear-gradient(135deg, #6c5ce7 0%, #fab1a0 100%);" },
+            { name: "غابة ✦", style: "background: linear-gradient(135deg, #163b28 0%, #528568 100%);" },
+            { name: "رمال ✦", style: "background: linear-gradient(135deg, #8c6239 0%, #e0c097 100%);" },
+            { name: "رمادي", style: "background: linear-gradient(135deg, #1e222b 0%, #2d323e 100%);" },
+            { name: "ملكي ✦", style: "background: radial-gradient(circle at 50% 40%, #2b2640 0%, #141221 100%);" },
+            { name: "زخرفة ✦", className: "islamic-pattern", style: "" },
+            { name: "ليلة قمر ✦", style: "background: linear-gradient(180deg, #101935 0%, #263566 100%);" },
+            { name: "كثبان ذهبية ✦", style: "background: linear-gradient(180deg, #6e352c 0%, #cf8d55 100%);" },
+            { name: "...hollow-flame.3840x2160", isVideo: true, selected: true, style: "background: radial-gradient(circle at 65% 40%, #3a3a3a 0%, #050505 80%);" }
+        ];
+
+        // بيانات خطوط الساعة المطابقة للقطة الشاشة
+        const clockFonts = [
+            { name: "Segoe UI", css: "font-family: 'Segoe UI', sans-serif;" },
+            { name: "Arial", css: "font-family: Arial, sans-serif; font-weight: bold;" },
+            { name: "Impact", css: "font-family: Impact, sans-serif; letter-spacing: 1px;", active: true },
+            { name: "Courier", css: "font-family: 'JetBrains Mono', monospace;" },
+            { name: "Georgia", css: "font-family: 'Playfair Display', serif;" },
+            { name: "Script", css: "font-family: 'Caveat', cursive; font-size: 1.25rem;" }
+        ];
+
+        // بيانات مواقيت الصلاة حسب المدينة
+        const cityPrayersMap = {
+            jerusalem: [
+                { name: "الفجر", time: "5:01 ص" },
+                { name: "الشروق", time: "6:28 ص" },
+                { name: "الظهر", time: "11:33 ص" },
+                { name: "العصر", time: "2:17 م" },
+                { name: "المغرب", time: "4:35 م", next: true },
+                { name: "العشاء", time: "6:02 م" }
+            ],
+            makkah: [
+                { name: "الفجر", time: "5:24 ص" },
+                { name: "الشروق", time: "6:45 ص" },
+                { name: "الظهر", time: "12:15 م" },
+                { name: "العصر", time: "3:22 م" },
+                { name: "المغرب", time: "5:44 م", next: true },
+                { name: "العشاء", time: "7:14 م" }
+            ],
+            cairo: [
+                { name: "الفجر", time: "5:08 ص" },
+                { name: "الشروق", time: "6:38 ص" },
+                { name: "الظهر", time: "11:48 ص" },
+                { name: "العصر", time: "2:38 م" },
+                { name: "المغرب", time: "4:56 م", next: true },
+                { name: "العشاء", time: "6:19 م" }
+            ],
+            amman: [
+                { name: "الفجر", time: "4:58 ص" },
+                { name: "الشروق", time: "6:25 ص" },
+                { name: "الظهر", time: "11:30 ص" },
+                { name: "العصر", time: "2:14 م" },
+                { name: "المغرب", time: "4:32 م", next: true },
+                { name: "العشاء", time: "5:59 م" }
+            ]
+        };
+
+        // رسم بطاقات الخلفيات
+        function renderWallpapers() {
+            const grid = document.getElementById('wallpapers-grid');
+            grid.innerHTML = wallpapersData.map((wp, idx) => `
+                <div onclick="selectWallpaper(${idx})" class="cursor-pointer rounded-2xl p-2 bg-iwan-card border ${wp.selected ? 'border-iwan-gold ring-2 ring-iwan-gold/30' : 'border-white/10 hover:border-white/25'} transition-all group">
+                    <div class="h-20 rounded-xl relative overflow-hidden ${wp.className || ''}" style="${wp.style}">
+                        ${wp.isVideo ? '<span class="absolute bottom-1.5 right-1.5 bg-black/75 text-[10px] text-white px-2 py-0.5 rounded-md font-bold">فيديو</span>' : ''}
+                        ${wp.selected ? '<span class="absolute top-1.5 left-1.5 w-5 h-5 rounded-full bg-iwan-gold text-iwan-bg flex items-center justify-center"><i data-lucide="check" class="w-3.5 h-3.5"></i></span>' : ''}
+                    </div>
+                    <div class="pt-2 pb-0.5 text-center text-xs font-bold ${wp.selected ? 'text-iwan-gold' : 'text-slate-200'} truncate" dir="auto">
+                        ${wp.name}
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function selectWallpaper(index) {
+            wallpapersData.forEach((w, i) => w.selected = (i === index));
+            document.getElementById('selected-wallpaper-label').textContent = `المحدد حالياً: ${wallpapersData[index].name}`;
+            renderWallpapers();
+            showToast(`تم اختيار خلفية: ${wallpapersData[index].name}`);
+        }
+
+        // رسم بطاقات خطوط الساعة
+        function renderClockFonts() {
+            const grid = document.getElementById('fonts-grid');
+            grid.innerHTML = clockFonts.map((font, idx) => `
+                <button onclick="selectClockFont(${idx})" class="p-2.5 rounded-xl bg-iwan-card border ${font.active ? 'border-iwan-gold text-iwan-gold' : 'border-white/10 text-white hover:border-white/25'} text-center transition-all">
+                    <div class="text-base" style="${font.css}">10:45</div>
+                    <div class="text-[10px] text-slate-400 mt-1 font-mono">${font.name}</div>
+                </button>
+            `).join('');
+        }
+
+        function selectClockFont(index) {
+            clockFonts.forEach((f, i) => f.active = (i === index));
+            document.getElementById('selected-font-name').textContent = clockFonts[index].name;
+            renderClockFonts();
+            showToast(`تم تغيير خط الساعة إلى ${clockFonts[index].name}`);
+        }
+
+        // رسم بطاقات مواقيت الصلاة
+        function updateCityPrayers(cityKey) {
+            const list = cityPrayersMap[cityKey] || cityPrayersMap.jerusalem;
+            const container = document.getElementById('prayers-cards');
+            container.innerHTML = list.map(p => `
+                <div class="rounded-xl p-3 bg-iwan-card border ${p.next ? 'border-iwan-gold bg-iwan-gold/10' : 'border-white/10'}">
+                    <div class="text-xs ${p.next ? 'text-iwan-gold font-bold' : 'text-slate-400'}">${p.name}</div>
+                    <div class="text-sm font-extrabold text-white mt-1">${p.time}</div>
+                </div>
+            `).join('');
+        }
+
+        // التبديل بين تبويبي الواجهة
+        function switchAppTab(tab) {
+            const wpView = document.getElementById('view-wallpapers');
+            const prView = document.getElementById('view-prayer');
+            const wpBtn = document.getElementById('tab-wallpapers');
+            const prBtn = document.getElementById('tab-prayer');
+
+            if (tab === 'wallpapers') {
+                wpView.classList.remove('hidden');
+                prView.classList.add('hidden');
+                wpBtn.className = "px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-iwan-gold text-iwan-bg shadow-lg shadow-iwan-gold/20 transition-all flex items-center gap-2";
+                prBtn.className = "px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-iwan-card text-slate-300 hover:text-white border border-white/10 transition-all flex items-center gap-2";
+            } else {
+                wpView.classList.add('hidden');
+                prView.classList.remove('hidden');
+                prBtn.className = "px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-iwan-gold text-iwan-bg shadow-lg shadow-iwan-gold/20 transition-all flex items-center gap-2";
+                wpBtn.className = "px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-iwan-card text-slate-300 hover:text-white border border-white/10 transition-all flex items-center gap-2";
+            }
+        }
+
+        // تحديث الساعة الحية داخل المعاينة
+        function updateLiveClock() {
+            const now = new Date();
+            const timeStr = now.toTimeString().split(' ')[0];
+            document.getElementById('live-app-clock').textContent = timeStr;
+        }
+        setInterval(updateLiveClock, 1000);
+        updateLiveClock();
+
+        // عند الضغط على زر التحميل
+        function handleDownloadClick() {
+            showToast('تم فتح رابط تحميل برنامج إيوان (IWAN)...');
+        }
+
+        // نسخ الرابط المباشر
+        function copyDirectLink() {
+            const tempInput = document.createElement('input');
+            tempInput.value = DOWNLOAD_URL;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('تم نسخ رابط تحميل برنامج إيوان إلى الحافظة!');
+        }
+
+        // إشعار منبثق
+        let toastTimer;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = message;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 3200);
+        }
+
+        // تهيئة العناصر عند التحميل
+        renderWallpapers();
+        renderClockFonts();
+        updateCityPrayers('jerusalem');
+    </script>
+</body>
+</html>
